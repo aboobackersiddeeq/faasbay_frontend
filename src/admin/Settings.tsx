@@ -34,6 +34,7 @@ import {
   Toggle,
 } from "./shared/components";
 import { useFeatureFlags } from "@/lib/feature-flags";
+import { MetaPixelSettings } from "./MetaPixelSettings";
 
 // ── Tabbed Settings Master View ──────────────────────────────────────────────
 
@@ -110,6 +111,7 @@ export function StoreSettingsPage() {
     { key: "payments", label: "Payments & Gateways", icon: <CreditCard size={14} /> },
     { key: "shipping", label: "Shipping & Rates", icon: <Truck size={14} /> },
     { key: "notifications", label: "Notifications", icon: <Bell size={14} /> },
+    { key: "integrations", label: "Meta Pixel", icon: <Activity size={14} /> },
   ];
 
   return (
@@ -526,6 +528,9 @@ export function StoreSettingsPage() {
       )}
 
       {/* ── TAB 6: NOTIFICATIONS ─────────────────────────────────────────── */}
+      {/* ── META PIXEL / INTEGRATIONS ─────────────────────────────────── */}
+      {activeTab === "integrations" && <MetaPixelSettings />}
+
       {activeTab === "notifications" && (
         <div className="max-w-lg animate-in fade-in duration-150">
           <Card className="overflow-hidden">

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { trackAddToCart, trackInitiateCheckout } from "@/lib/meta-pixel";
 import type { Product } from "@/components/store/data";
 import { API_ENDPOINTS } from "@/config/api";
 
@@ -85,7 +86,6 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const FREE_SHIPPING_THRESHOLD = 999;
-const BASE_SHIPPING_FEE = 49;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -243,7 +243,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const calculatedDiscount = appliedCoupon ? discountAmountState : 0;
 
   const isFreeShippingUnlocked = subtotal >= FREE_SHIPPING_THRESHOLD && subtotal > 0;
-  const shippingFee = subtotal === 0 || isFreeShippingUnlocked ? 0 : BASE_SHIPPING_FEE;
+  // Prepaid orders always ship free — the backend (utils/pricing.js) never
+  // charges shipping on prepaid. COD's advance fee is added in CheckoutModal
+  // only when the customer picks Cash on Delivery.
+  const shippingFee = 0;
   const total = Math.max(0, subtotal - calculatedDiscount + shippingFee);
 
   const amountNeededForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
@@ -261,6 +264,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { product, quantity, selectedVariant: variant }];
     });
     recordCategoryView(product.category || "ceramics");
+    trackAddToCart({ id: product.id, price: product.price, quantity, title: product.title, category: product.category });
     // Open cart drawer when item is added
     setIsCartOpen(true);
   };
@@ -338,20 +342,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     : subtotal;
   const checkoutItemCount = buyNowItem ? buyNowItem.quantity : itemCount;
   
-  const isBuyNowFreeShipping = Boolean(
-    buyNowItem &&
-    (buyNowItem.product.freeShipping ||
-      buyNowItem.product.deliveryType === "free" ||
-      checkoutSubtotal >= FREE_SHIPPING_THRESHOLD)
-  );
-
-  const checkoutShippingFee = buyNowItem
-    ? (isBuyNowFreeShipping || checkoutSubtotal === 0
-      ? 0
-      : (typeof buyNowItem.product.deliveryCharge === "number"
-        ? buyNowItem.product.deliveryCharge
-        : BASE_SHIPPING_FEE))
-    : shippingFee;
+  const checkoutShippingFee = 0; // see shippingFee above
 
   // A cart-level coupon was validated against the cart's own subtotal, which
   // "Buy Now" (a separate, single-item purchase) doesn't share — carrying it
@@ -370,6 +361,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const buyNow = (product: Product, quantity = 1, variant?: string) => {
     setBuyNowItem({ product, quantity, selectedVariant: variant });
     recordCategoryView(product.category || "ceramics");
+    trackInitiateCheckout(
+      [{ id: product.id, price: product.price, quantity }],
+      parsePrice(product.price) * quantity
+    );
     setIsCartOpen(false);
     setIsCheckoutOpen(true);
   };
@@ -379,6 +374,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const openCheckout = () => {
+    trackInitiateCheckout(
+      items.map((it) => ({ id: it.product.id, price: it.product.price, quantity: it.quantity })),
+      Math.max(0, subtotal - calculatedDiscount)
+    );
     setBuyNowItem(null);
     setIsCartOpen(false);
     setIsCheckoutOpen(true);

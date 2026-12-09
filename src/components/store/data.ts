@@ -255,7 +255,7 @@ export function formatProductForStorefront(p: any): Product {
     colors: parsedColors,
     variants: Array.isArray(p.variants) ? p.variants : [],
     hasVariants: Boolean(p.hasVariants && parsedColors.length > 0),
-    warranty: p.warranty || "3 Days Checking Warranty / Replacement",
+    warranty: typeof p.warranty === "string" ? p.warranty.trim() : "",
     features: Array.isArray(p.features) ? p.features : (Array.isArray(p.materials) ? p.materials : []),
     codAvailable: p.codAvailable !== undefined ? Boolean(p.codAvailable) : true,
     codCharge: p.deliveryCharge !== undefined ? Number(p.deliveryCharge) : (p.codCharge !== undefined ? Number(p.codCharge) : 100),

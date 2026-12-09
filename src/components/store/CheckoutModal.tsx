@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { trackPurchase } from "@/lib/meta-pixel";
 import {
   X,
   CheckCircle2,
@@ -394,6 +395,13 @@ export function CheckoutModal() {
       });
       setIsSuccess(true);
       setDesktopStep(3);
+
+      // Meta Pixel Purchase — full order value (server total when available).
+      trackPurchase(
+        itemsPayload.map((it) => ({ id: it.productId, price: it.unitPrice, quantity: it.quantity })),
+        Number(savedOrder.totalAmount ?? total) || 0,
+        savedOrder.orderId
+      );
 
       if (isBuyNow) {
         clearBuyNow();
@@ -858,10 +866,12 @@ export function CheckoutModal() {
                   <span>Delivery Charges</span>
                   <span className="font-bold text-emerald-600">₹0 FREE</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>COD Collection Charge</span>
-                  <span className="font-semibold text-foreground">₹{codCollectionCharge} (COD only)</span>
-                </div>
+                {isCod && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>COD Collection Charge</span>
+                    <span className="font-semibold text-foreground">₹{codCollectionCharge} (COD only)</span>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-border/60 pt-2 text-sm font-black text-foreground">
                   <span>Product Amount</span>
                   <span className="text-[#5b6a07] dark:text-[#B0CB1F] text-base">₹{productPriceDue.toLocaleString("en-IN")}</span>
@@ -1032,7 +1042,7 @@ export function CheckoutModal() {
                           </div>
 
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                               <span
                                 className={`text-xs sm:text-[13px] font-bold text-foreground ${
                                   isSelected ? "font-extrabold text-slate-950 dark:text-white" : ""
@@ -1040,7 +1050,7 @@ export function CheckoutModal() {
                               >
                                 {pm.title}
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                              <span className="shrink-0 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                                 ₹{codCollectionCharge} Collection Charge
                               </span>
                             </div>
@@ -1577,11 +1587,11 @@ export function CheckoutModal() {
                         </div>
 
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-xs font-bold text-foreground truncate ${isSelected ? "font-extrabold text-slate-950 dark:text-white" : ""}`}>
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span className={`text-xs font-bold text-foreground ${isSelected ? "font-extrabold text-slate-950 dark:text-white" : ""}`}>
                               {pm.title}
                             </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                            <span className="shrink-0 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                               ₹{codCollectionCharge} Collection Charge
                             </span>
                           </div>

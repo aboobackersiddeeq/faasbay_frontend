@@ -44,10 +44,13 @@ export const sanitizeOrder = (raw: any): AdminOrder => {
   const totalAmount = Number(raw?.totalAmount || raw?.total || raw?.amount || 0);
   const subtotal = Number(raw?.subtotal || totalAmount || 0);
   const discount = Number(raw?.discount || raw?.discountAmount || 0);
-  const shippingFee = Number(raw?.shippingFee || (subtotal >= 999 ? 0 : 79));
   const taxAmount = Number(raw?.taxAmount || Math.round(totalAmount * 0.18));
 
   const paymentMethod = raw?.paymentMethod || raw?.method || "Prepaid";
+  const isCodOrder = /cod|cash/i.test(String(paymentMethod));
+  // Prepaid orders always ship free. Only COD orders carry a fee (the advance
+  // collection charge), and a stored 0 must stay 0 — never fall back to a default.
+  const shippingFee = isCodOrder ? Math.max(0, Number(raw?.shippingFee) || 0) : 0;
   const paymentStatus = raw?.paymentStatus || (paymentMethod.includes("COD") || paymentMethod.includes("Cash") ? "Pending" : "Paid");
   const orderStatus = raw?.orderStatus || "Processing";
   const trackingNumber = raw?.trackingNumber || `TRK-${orderId}-EXP`;

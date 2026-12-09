@@ -370,7 +370,7 @@ export function Header() {
               <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>1-Yr Warranty</span>
+                  <span>100% Genuine</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Truck className="h-3.5 w-3.5 text-blue-600" />

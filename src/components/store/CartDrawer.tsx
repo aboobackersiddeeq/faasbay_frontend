@@ -25,10 +25,6 @@ export function CartDrawer() {
     appliedCouponLabel,
     shippingFee,
     total,
-    freeShippingThreshold,
-    amountNeededForFreeShipping,
-    isFreeShippingUnlocked,
-    freeShippingProgress,
     isCartOpen,
     closeCart,
     openCheckout,
@@ -93,40 +89,12 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* 2. FREE SHIPPING PROGRESS BAR */}
+        {/* 2. Delivery note — prepaid orders always ship free (backend pricing rule) */}
         <div className="border-b border-border/60 bg-secondary/30 px-4 sm:px-5 py-3">
-          <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="flex items-center gap-1.5 text-foreground">
-              <Truck className="h-4 w-4 text-foreground shrink-0" />
-              {isFreeShippingUnlocked ? (
-                <span className="font-bold text-foreground">
-                  ✓ You've unlocked FREE Express Delivery!
-                </span>
-              ) : (
-                <span>
-                  Add{" "}
-                  <strong className="text-foreground font-black">
-                    ₹{amountNeededForFreeShipping.toLocaleString("en-IN")}
-                  </strong>{" "}
-                  for FREE Delivery
-                </span>
-              )}
-            </span>
-            <span className="text-[11px] font-bold text-muted-foreground shrink-0">
-              ₹{freeShippingThreshold} Goal
-            </span>
-          </div>
-
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border/60">
-            <div
-              className={`h-full rounded-full transition-all duration-500 ease-out ${
-                isFreeShippingUnlocked
-                  ? "bg-neutral-900 dark:bg-white"
-                  : "bg-neutral-800 dark:bg-neutral-200"
-              }`}
-              style={{ width: `${freeShippingProgress}%` }}
-            />
-          </div>
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <Truck className="h-4 w-4 text-foreground shrink-0" />
+            <span className="font-bold">FREE Delivery on all prepaid orders</span>
+          </span>
         </div>
 
         {/* 3. Items List or Empty State */}
@@ -308,7 +276,7 @@ export function CartDrawer() {
                 </span>
               </div>
               <p className="text-[10px] text-muted-foreground">
-                Inclusive of all taxes · No surprise charges at checkout
+                Inclusive of all taxes · Free delivery on prepaid orders · Cash on Delivery orders pay a small advance fee at checkout
               </p>
             </div>
 
@@ -331,7 +299,7 @@ export function CartDrawer() {
                 <Truck className="h-3.5 w-3.5 text-foreground" /> Cash on Delivery
               </span>
               <span className="flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-foreground" /> 1-Year Warranty
+                <Sparkles className="h-3.5 w-3.5 text-foreground" /> 100% Genuine
               </span>
             </div>
           </div>

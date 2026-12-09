@@ -16,7 +16,7 @@ export function Footer() {
             </a>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm">
               {footerData?.description ||
-                "Direct-to-consumer precision gadgets, studio acoustics, and smart lifestyle tech. Designed with care, warehoused directly, and backed by our 1-year guarantee."}
+                "Direct-to-consumer precision gadgets, studio acoustics, and smart lifestyle tech. Designed with care, warehoused directly, and 100% genuine."}
             </p>
           </div>
 

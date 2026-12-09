@@ -229,10 +229,10 @@ export function TrustFeatures() {
           </div>
           <div className="min-w-0">
             <h3 className="text-[11.5px] sm:text-sm font-bold text-foreground truncate">
-              1-Year Brand Warranty
+              100% Genuine Products
             </h3>
             <p className="text-[9.5px] sm:text-[11px] text-muted-foreground font-medium truncate">
-              Official FaasBay Direct
+              Quality-checked by FaasBay
             </p>
           </div>
         </div>

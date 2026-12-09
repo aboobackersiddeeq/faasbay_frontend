@@ -31,6 +31,7 @@ import {
   PlusCircle,
   ChevronDown,
 } from "lucide-react";
+import { RichDescription } from "@/components/store/RichDescription";
 
 interface RichDescriptionEditorProps {
   value: string;
@@ -170,7 +171,6 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
 | **Material / Build** | Premium Grade Aluminum & Polycarbonate |
 | **Dimensions & Weight** | Standard Form Factor • Lightweight 240g |
 | **Compatibility** | Universal Multi-Device Support |
-| **Warranty & Support** | 1-Year Brand Replacement Guarantee |
 | **Origin** | Manufactured in India |`;
         break;
 
@@ -185,7 +185,7 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
         template = `### What's In The Box
 • 1x ${productTitle || "FaasBay Premium Product"}
 • 1x User Guide & Quick Setup Manual
-• 1x Official Warranty Card & Authenticity Certificate
+• 1x Authenticity Certificate
 • 1x Protective Packaging / Travel Case`;
         break;
 
@@ -230,197 +230,7 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
       );
     }
 
-    const lines = text.split("\n");
-    const elements: React.ReactNode[] = [];
-    let inTable = false;
-    let tableHeader: string[] = [];
-    let tableRowsData: string[][] = [];
-
-    const flushTable = (keyIndex: number) => {
-      if (inTable && tableHeader.length > 0) {
-        elements.push(
-          <div key={`table-${keyIndex}`} className="my-3 overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  {tableHeader.map((h, i) => (
-                    <th key={i} className="px-3 py-2 font-semibold text-slate-700">
-                      {h.replace(/\*\*/g, "").trim()}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {tableRowsData.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-slate-50/50">
-                    {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-3 py-2 text-slate-600">
-                        {cell.startsWith("**") && cell.endsWith("**") ? (
-                          <strong className="font-semibold text-slate-900">{cell.replace(/\*\*/g, "").trim()}</strong>
-                        ) : (
-                          cell.trim()
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-        inTable = false;
-        tableHeader = [];
-        tableRowsData = [];
-      }
-    };
-
-    lines.forEach((line, idx) => {
-      const trimmed = line.trim();
-
-      // Check table markdown
-      if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
-        const parts = trimmed.split("|").filter((p, i, arr) => i > 0 && i < arr.length - 1).map((s) => s.trim());
-        if (parts.every((p) => /^:?-+:?$/.test(p))) {
-          // Divider row
-          return;
-        }
-        if (!inTable) {
-          inTable = true;
-          tableHeader = parts;
-        } else {
-          tableRowsData.push(parts);
-        }
-        return;
-      } else if (inTable) {
-        flushTable(idx);
-      }
-
-      if (!trimmed) {
-        elements.push(<div key={`empty-${idx}`} className="h-2" />);
-        return;
-      }
-
-      // Headings
-      if (trimmed.startsWith("### ")) {
-        elements.push(
-          <h4 key={idx} className="text-sm font-bold text-slate-900 mt-4 mb-1.5 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B0CB1F]" />
-            {trimmed.replace("### ", "")}
-          </h4>
-        );
-        return;
-      }
-      if (trimmed.startsWith("## ")) {
-        elements.push(
-          <h3 key={idx} className="text-base font-bold text-slate-900 mt-5 mb-2 border-b border-slate-100 pb-1">
-            {trimmed.replace("## ", "")}
-          </h3>
-        );
-        return;
-      }
-      if (trimmed.startsWith("# ")) {
-        elements.push(
-          <h2 key={idx} className="text-lg font-bold text-slate-900 mt-6 mb-2">
-            {trimmed.replace("# ", "")}
-          </h2>
-        );
-        return;
-      }
-
-      // Horizontal Rule
-      if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
-        elements.push(<hr key={idx} className="my-3 border-slate-200" />);
-        return;
-      }
-
-      // Blockquotes / Callouts
-      if (trimmed.startsWith("> ")) {
-        elements.push(
-          <div key={idx} className="my-2 p-3 bg-amber-50/60 border-l-3 border-amber-400 rounded-r-lg text-xs text-amber-900 leading-relaxed italic">
-            {trimmed.replace("> ", "")}
-          </div>
-        );
-        return;
-      }
-
-      // Bullet List
-      if (trimmed.startsWith("• ") || trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-        const textContent = trimmed.replace(/^[•\-*]\s*/, "");
-        elements.push(
-          <div key={idx} className="flex items-start gap-2 py-0.5 text-xs text-slate-700 leading-relaxed">
-            <span className="text-[#849a15] font-bold text-sm leading-none mt-0.5">•</span>
-            <div dangerouslySetInnerHTML={{
-              __html: textContent
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-                .replace(/<u>(.*?)<\/u>/g, '<u class="underline">$1</u>')
-                .replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-slate-800 px-1 py-0.5 rounded text-[11px] font-mono">$1</code>')
-                .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline inline-flex items-center gap-0.5">$1</a>')
-            }} />
-          </div>
-        );
-        return;
-      }
-
-      // Numbered List
-      if (/^\d+\.\s+/.test(trimmed)) {
-        const numMatch = trimmed.match(/^(\d+)\.\s+/);
-        const num = numMatch ? numMatch[1] : "1";
-        const textContent = trimmed.replace(/^\d+\.\s+/, "");
-        elements.push(
-          <div key={idx} className="flex items-start gap-2 py-0.5 text-xs text-slate-700 leading-relaxed">
-            <span className="text-slate-400 font-semibold text-xs leading-tight min-w-[18px]">{num}.</span>
-            <div dangerouslySetInnerHTML={{
-              __html: textContent
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-                .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">$1</a>')
-            }} />
-          </div>
-        );
-        return;
-      }
-
-      // Checkbox / Tasks
-      if (trimmed.startsWith("[ ] ") || trimmed.startsWith("[x] ") || trimmed.startsWith("[X] ")) {
-        const checked = trimmed.startsWith("[x] ") || trimmed.startsWith("[X] ");
-        const textContent = trimmed.slice(4);
-        elements.push(
-          <div key={idx} className="flex items-center gap-2 py-0.5 text-xs text-slate-700 leading-relaxed">
-            <span className={`w-3.5 h-3.5 rounded flex items-center justify-center text-[10px] ${checked ? "bg-[#B0CB1F] text-slate-900 font-bold" : "border border-slate-300"}`}>
-              {checked ? "✓" : ""}
-            </span>
-            <div dangerouslySetInnerHTML={{
-              __html: textContent.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-            }} />
-          </div>
-        );
-        return;
-      }
-
-      // Regular Paragraph
-      elements.push(
-        <p
-          key={idx}
-          className="text-xs text-slate-700 leading-relaxed my-1"
-          dangerouslySetInnerHTML={{
-            __html: trimmed
-              .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-              .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-              .replace(/<u>(.*?)<\/u>/g, '<u class="underline">$1</u>')
-              .replace(/~~(.*?)~~/g, '<del class="line-through text-slate-400">$1</del>')
-              .replace(/`([^`]+)`/g, '<code class="bg-slate-100 text-slate-800 px-1 py-0.5 rounded text-[11px] font-mono">$1</code>')
-              .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">$1</a>')
-          }}
-        />
-      );
-    });
-
-    if (inTable) {
-      flushTable(lines.length);
-    }
-
-    return elements;
+    return <RichDescription text={text} size="compact" className="text-slate-700" />;
   };
 
   return (

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { RichDescription, stripMarkdown } from "@/components/store/RichDescription";
 import {
   X,
   Star,
@@ -78,7 +79,9 @@ export function ProductDetailModal() {
     },
     {
       q: "Is there a warranty included?",
-      a: "Yes! Every gadget includes a 1-Year Official Brand Replacement Warranty covering manufacturing defects.",
+      a: p.warranty && String(p.warranty).trim()
+        ? stripMarkdown(String(p.warranty)).replace(/\s*\n\s*/g, " · ").trim()
+        : "Warranty, where applicable, is specific to each product. Please contact our support team for details on this item.",
     },
     {
       q: "What is the 30-Day return policy?",
@@ -438,10 +441,13 @@ export function ProductDetailModal() {
                 Product Details
               </h3>
               
-              <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-300">
-                {p.description ||
-                  "Engineered with aerospace-grade materials and custom dynamic acoustic tuning. Designed for all-day comfort with active noise cancellation and multi-device fast pairing."}
-              </p>
+              <div className="text-xs leading-relaxed text-stone-600 dark:text-stone-300">
+                {p.description ? (
+                  <RichDescription text={String(p.description)} size="compact" />
+                ) : (
+                  <p>Engineered with aerospace-grade materials and custom dynamic acoustic tuning. Designed for all-day comfort with active noise cancellation and multi-device fast pairing.</p>
+                )}
+              </div>
 
               {/* Key Bullet Features */}
               <div className="space-y-1.5 text-xs text-stone-700 dark:text-stone-300">
@@ -506,7 +512,7 @@ export function ProductDetailModal() {
                     <div>✓ 1x {p.title}</div>
                     <div>✓ 1x USB-C Braided Fast Charge Cable</div>
                     <div>✓ 1x Hard Travel Case</div>
-                    <div>✓ 1x User Manual & 1-Yr Warranty Card</div>
+                    <div>✓ 1x User Manual</div>
                   </div>
                 )}
               </div>

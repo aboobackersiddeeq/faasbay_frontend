@@ -88,6 +88,7 @@ import {
 } from "./shared/product-store";
 import { uploadImageToCloud, uploadImagesToCloud } from "./shared/uploadImage";
 import { API_ENDPOINTS } from "@/config/api";
+import { stripMarkdown } from "@/components/store/RichDescription";
 
 // The homepage rows a product can be assigned to. Shared by the full edit
 // form and the fast inline toggle in the product list.
@@ -432,7 +433,7 @@ export function ProductsList({
   const [gstRate, setGstRate] = useState<string>("18% GST");
   const [discountPercent, setDiscountPercent] = useState<string>("");
   const [discountType, setDiscountType] = useState<string>("None / Regular Price");
-  const [warrantyInfo, setWarrantyInfo] = useState<string>("3 Days Checking Warranty");
+  const [warrantyInfo, setWarrantyInfo] = useState<string>("");
 
   // Variant Items (Per-variant SKU, Stock & Pricing)
   const [variantItems, setVariantItems] = useState<
@@ -595,7 +596,7 @@ export function ProductsList({
   };
 
   const generateCleanMetaDesc = (desc: string, title?: string): string => {
-    const cleanDesc = (desc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    const cleanDesc = stripMarkdown(desc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
     if (cleanDesc) {
       if (cleanDesc.length <= 155) return cleanDesc;
       return `${cleanDesc.slice(0, 152).trim()}...`;
@@ -646,7 +647,7 @@ export function ProductsList({
 
   // Derived Live SEO properties for Live Preview (Dynamically calculated from product input)
   const cleanTitle = (nameProduct || "").trim();
-  const cleanDesc = (descriptionProduct || "").replace(/<[^>]*>/g, "").trim();
+  const cleanDesc = stripMarkdown(descriptionProduct || "").replace(/<[^>]*>/g, "").trim();
 
   const effectiveTitle =
     metaTitle.trim() ||
@@ -1316,7 +1317,7 @@ export function ProductsList({
         : "20% Off"
     );
     setDiscountType("Festival Deal");
-    setWarrantyInfo(p.warranty || "3 Days Checking Warranty / Replacement");
+    setWarrantyInfo(p.warranty || "");
     setProductCategory(p.category || "Fashion & Apparel");
     setProductStatus(p.status || "Published");
     setIsFlashDeal(p.isFlashDeal || false);
@@ -1713,7 +1714,7 @@ export function ProductsList({
         status: status,
         variants: finalVariants,
         hasVariants: hasVariants,
-        warranty: warrantyInfo || specificationsList.find((s) => s.label.toLowerCase() === "warranty" && s.value.trim())?.value || "",
+        warranty: warrantyInfo.trim() || specificationsList.find((s) => s.label.toLowerCase() === "warranty" && s.value.trim())?.value?.trim() || "",
         rating: calculatedRating,
         reviewsCount: reviewSummary.count,
         customerReviews: safeReviews,
@@ -2705,6 +2706,23 @@ export function ProductsList({
                       </button>
                     ))}
                 </div>
+              </div>
+
+              {/* Product Warranty (product-specific, shown in the Warranty section of the product page) */}
+              <div className="space-y-2 pt-3 border-t border-slate-100">
+                <div>
+                  <label className="text-xs font-semibold text-slate-800 block">Product Warranty</label>
+                  <p className="text-[11px] text-slate-400">
+                    Warranty details for this product only (period, what is covered, how to claim). Leave empty to hide the warranty section. Supports **bold** and • bullet lines.
+                  </p>
+                </div>
+                <textarea
+                  rows={4}
+                  value={warrantyInfo}
+                  onChange={(e) => setWarrantyInfo(e.target.value)}
+                  placeholder={"e.g. 6 Months Brand Warranty\n• Covers manufacturing defects\n• Not covered: physical / water damage\n• Claim with invoice via our support team"}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-slate-400 resize-y"
+                />
               </div>
 
               {/* Specifications (Key-Value pairs) */}

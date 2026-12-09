@@ -20,8 +20,8 @@ const marqueeItems: MarqueeItem[] = [
   },
   {
     icon: <Award className="h-3.5 w-3.5 text-neutral-300" />,
-    text: "1-Year Official FaasBay Direct Brand Warranty",
-    highlight: "1-Year Warranty",
+    text: "100% Genuine, Quality-Checked Products Direct from FaasBay",
+    highlight: "100% Genuine",
   },
   {
     icon: <ShieldCheck className="h-3.5 w-3.5 text-neutral-300" />,

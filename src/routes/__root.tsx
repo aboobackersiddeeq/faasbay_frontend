@@ -18,6 +18,7 @@ import { CheckoutModal } from "../components/store/CheckoutModal";
 import { ProductDetailModal } from "../components/store/ProductDetailModal";
 import { ExitIntentReminder } from "../components/store/ExitIntentReminder";
 import { AuthModal } from "../components/store/AuthModal";
+import { MetaPixel } from "../components/store/MetaPixel";
 import { Toaster } from "../components/ui/sonner";
 
 // Absolute site origin for canonical/OG tags. Update VITE_SITE_URL once a
@@ -177,6 +178,7 @@ function RootComponent() {
         <ProductDetailModal />
         <ExitIntentReminder />
         <AuthModal />
+        <MetaPixel />
       </CartProvider>
     </QueryClientProvider>
   );

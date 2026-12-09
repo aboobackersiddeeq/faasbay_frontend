@@ -172,12 +172,12 @@ export const defaultNavLinksList: StorefrontNavLink[] = [
 
 export const defaultPagesList: StorefrontPageItem[] = [
   { id: "privacy-policy", title: "Privacy & Data Protection Policy", slug: "privacy-policy", type: "legal", content: "FaasBay Studio is dedicated to safeguarding user privacy. We process personal and payment information securely using 256-bit encryption. No user data is shared with third parties without express consent.", status: "Published", lastUpdated: "Sep 01, 2026", updatedBy: "Kamisato Aya" },
-  { id: "terms-of-service", title: "Terms of Service & Warranty", slug: "terms-of-service", type: "legal", content: "All hardware sold via FaasBay Studio is protected by a 1-year official brand warranty. Orders are dispatched within 24 hours. Replacement is available for transit-damaged goods.", status: "Published", lastUpdated: "Aug 28, 2026", updatedBy: "Kamisato Aya" },
+  { id: "terms-of-service", title: "Terms of Service & Warranty", slug: "terms-of-service", type: "legal", content: "Warranty is product-specific: the warranty period and coverage for each item are listed in the Warranty section of its product page (products without a listed warranty are covered only by our return policy). Orders are dispatched within 24 hours. Replacement is available for transit-damaged goods.", status: "Published", lastUpdated: "Aug 28, 2026", updatedBy: "Kamisato Aya" },
   { id: "refund-policy", title: "3-Day Easy Returns & Refund Policy", slug: "refund-policy", type: "legal", content: "Customers may initiate a return within 3 days of delivery. Full refunds are processed to the original payment method within 48 business hours.", status: "Published", lastUpdated: "Aug 20, 2026", updatedBy: "Dev Sharma" },
   { id: "shipping-policy", title: "Shipping & Delivery Policy", slug: "shipping-policy", type: "legal", content: "Free shipping on all orders above ₹999. Standard delivery within 3-5 business days. Express delivery available in metro cities.", status: "Published", lastUpdated: "Aug 15, 2026", updatedBy: "Kamisato Aya" },
   { id: "about-us", title: "About FaasBay Studio", slug: "about-us", type: "page", content: "FaasBay is a boutique technology studio dedicated to crafting tactile, minimalist, and acoustically rich hardware for modern creators, engineers, and everyday enthusiasts.", status: "Published", lastUpdated: "Aug 15, 2026", updatedBy: "Kamisato Aya" },
   { id: "contact-us", title: "Contact Us", slug: "contact-us", type: "page", content: "Email: support@faasbay.com | Phone: +91 98765 00000 | Hours: Mon-Sat, 9 AM - 6 PM IST", status: "Published", lastUpdated: "Aug 10, 2026", updatedBy: "Dev Sharma" },
-  { id: "faq", title: "Frequently Asked Questions", slug: "faq", type: "faq", content: "Q: What is the warranty period? A: All products come with a 1-year official warranty.\nQ: How long does shipping take? A: 3-5 business days for standard delivery.\nQ: Can I return a product? A: Yes, within 3 days of delivery.", status: "Published", lastUpdated: "Aug 05, 2026", updatedBy: "Meera Nambiar" },
+  { id: "faq", title: "Frequently Asked Questions", slug: "faq", type: "faq", content: "Q: What is the warranty period? A: Warranty differs by product. Check the Warranty section on each product page for its period and coverage.\nQ: How long does shipping take? A: 3-5 business days for standard delivery.\nQ: Can I return a product? A: Yes, within 3 days of delivery.", status: "Published", lastUpdated: "Aug 05, 2026", updatedBy: "Meera Nambiar" },
 ];
 
 export const defaultHeroPairs: DualHeroSlidePair[] = [
@@ -393,7 +393,19 @@ export const defaultFeaturedCoupon: FeaturedCouponConfig = {
 };
 // ── Backend-backed CMS store ────────────────────────────────────────────────
 
+/** Marketing integrations embedded in the storefront (public IDs only, no secrets). */
+export interface StorefrontIntegrationsConfig {
+  metaPixelId: string;
+  metaPixelEnabled: boolean;
+}
+
+export const defaultIntegrations: StorefrontIntegrationsConfig = {
+  metaPixelId: "",
+  metaPixelEnabled: false,
+};
+
 export interface StorefrontCmsData {
+  integrations: StorefrontIntegrationsConfig;
   sections: HomepageSectionConfig[];
   heroPairs: DualHeroSlidePair[];
   spotlightSlides: SpotlightSlideItem[];
@@ -406,6 +418,7 @@ export interface StorefrontCmsData {
 
 /** Rendered until the first GET /api/storefront resolves. */
 const fallbackCms: StorefrontCmsData = {
+  integrations: defaultIntegrations,
   sections: defaultHomepageSections,
   heroPairs: defaultHeroPairs,
   spotlightSlides: defaultSpotlightSlides,
@@ -506,6 +519,7 @@ export function useStorefrontCms() {
   const updateFooterData = useCallback((v: StorefrontFooterConfig) => saveBlock("footer", v), []);
   const updateNavLinks = useCallback((v: StorefrontNavLink[]) => saveBlock("navLinks", v), []);
   const updatePagesList = useCallback((v: StorefrontPageItem[]) => saveBlock("pages", v), []);
+  const updateIntegrations = useCallback((v: StorefrontIntegrationsConfig) => saveBlock("integrations", v), []);
 
   return {
     sections: data.sections,
@@ -528,6 +542,8 @@ export function useStorefrontCms() {
     updateNavLinks,
     pagesList: data.pages,
     updatePagesList,
+    integrations: data.integrations,
+    updateIntegrations,
     isLoaded: cmsStore.isLoaded(),
     refresh: cmsStore.refresh,
   };

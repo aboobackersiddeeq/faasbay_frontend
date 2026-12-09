@@ -671,7 +671,7 @@ export function BannersPage() {
                   subtitle: "Crafted for Daily Workspaces",
                   description: "Precision engineered with premium materials for maximum durability and tactile comfort.",
                   image: "/assets/banners/modern_chair.png",
-                  features: ["Premium Finish", "1-Year Warranty", "Free Dispatch"],
+                  features: ["Premium Finish", "100% Genuine", "Free Dispatch"],
                   ctaText: "Shop Collection",
                   ctaLink: "/#catalog-section",
                 });

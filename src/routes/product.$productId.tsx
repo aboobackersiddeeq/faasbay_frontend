@@ -48,7 +48,10 @@ import {
   summarizeReviews,
   reviewStars,
   formatReviewDate,
-} from "@/components/store/data";import { ProductCard } from "@/components/store/ProductCard";
+} from "@/components/store/data";
+import { ProductCard } from "@/components/store/ProductCard";
+import { RichDescription, stripMarkdown } from "@/components/store/RichDescription";
+import { trackViewContent } from "@/lib/meta-pixel";
 import { useCart } from "@/hooks/use-cart";
 import { cldUrl, cldSrcSet } from "@/lib/cloudinary-image";
 
@@ -278,7 +281,7 @@ function ProductDetailPage() {
   };
 
   // Desktop Tabs: "description" | "specs" | "reviews" (Default: description)
-  const [activeTab, setActiveTab] = useState<"description" | "specs" | "reviews">("description");
+  const [activeTab, setActiveTab] = useState<"description" | "specs" | "warranty" | "reviews">("description");
 
   // Scroll to top, reset active tab, and ensure Product Description is open on load
   useEffect(() => {
@@ -299,12 +302,22 @@ function ProductDetailPage() {
     }
   }, [productId, product]);
 
+  // Meta Pixel: ViewContent once per product viewed
+  useEffect(() => {
+    if (!product) return;
+    trackViewContent({ id: product.id, price: product.price, title: product.title, category: product.category });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   const shortEditorialDescription = useMemo(() => {
     if (!product?.description || typeof product.description !== "string") {
       return `Discover the exceptional quality and craftsmanship of ${product?.title || "this item"}. Curated by ${product?.shop || "FaasBay"} for everyday durability and performance.`;
     }
     // Extract only the clean intro overview, stopping before feature bullet lists or sections
-    const lines = String(product.description).split(/\r?\n/);
+    // Headings / tables / lists are section content, not intro text
+    const lines = String(product.description)
+      .split(/\r?\n/)
+      .map((l) => (/^\s*(#{1,6}\s|\||(-{3,}|\*{3,}|_{3,})\s*$)/.test(l) ? "" : /^\s*([•\-*]|\d+\.|\[[ xX]\])\s/.test(l) ? l : stripMarkdown(l)));
     const introLines: string[] = [];
     for (const rawLine of lines) {
       const line = rawLine.trim();
@@ -324,7 +337,7 @@ function ProductDetailPage() {
     if (fullIntro) {
       return fullIntro;
     }
-    const firstPara = String(product.description).split(/\n\s*\n|\r\n\s*\r\n/)[0].trim();
+    const firstPara = stripMarkdown(String(product.description).split(/\n\s*\n|\r\n\s*\r\n/)[0] ?? "").replace(/\s+/g, " ").trim();
     return firstPara.length > 180 ? firstPara.slice(0, 180).trim() + "..." : firstPara;
   }, [product?.description, product?.title, product?.shop]);
 
@@ -355,6 +368,10 @@ function ProductDetailPage() {
   }
 
   const isLiked = isWishlisted(product.id);
+
+  // Product-specific warranty (entered per product in admin). Empty = no warranty section.
+  const productWarranty = typeof product.warranty === "string" ? product.warranty.trim() : "";
+  const warrantySummary = stripMarkdown(productWarranty.split(/\r?\n/).find((l) => l.trim()) || "").trim();
 
   // Calculate pricing & savings safely
   const currentPriceNum = typeof product.price === "number"
@@ -765,6 +782,21 @@ function ProductDetailPage() {
                 <span>Specifications</span>
               </button>
 
+              {productWarranty && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("warranty")}
+                  className={`pb-3 text-sm font-bold tracking-wide flex items-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === "warranty"
+                      ? "text-foreground border-b-2 border-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Warranty</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setActiveTab("reviews")}
@@ -780,13 +812,9 @@ function ProductDetailPage() {
             </div>
 
             {activeTab === "description" && (
-              <div className="py-8 max-w-3xl mx-auto space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+              <div className="py-8 max-w-3xl mx-auto space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {product.description ? (
-                  <div className="space-y-3 font-normal">
-                    {String(product.description).split("\n\n").map((para, pIdx) => (
-                      <p key={pIdx}>{para}</p>
-                    ))}
-                  </div>
+                  <RichDescription text={String(product.description)} className="font-normal" />
                 ) : (
                   <p>
                     Discover the exceptional quality and craftsmanship of {product.title}. Carefully curated by {product.shop} for everyday durability, performance, and style.
@@ -819,10 +847,12 @@ function ProductDetailPage() {
                     <span className="font-semibold text-muted-foreground">Category</span>
                     <span className="font-bold text-foreground capitalize">{product.category}</span>
                   </div>
-                  <div className="grid grid-cols-2 p-3 bg-card">
-                    <span className="font-semibold text-muted-foreground">Warranty & Returns</span>
-                    <span className="font-bold text-foreground">{product.warranty || "3 Days Checking Warranty / Replacement"}</span>
-                  </div>
+                  {productWarranty && (
+                    <div className="grid grid-cols-2 p-3 bg-card">
+                      <span className="font-semibold text-muted-foreground">Warranty</span>
+                      <span className="font-bold text-foreground">{warrantySummary}</span>
+                    </div>
+                  )}
                   {Array.isArray(product.specifications) && product.specifications.length > 0 ? (
                     product.specifications.map((spec, sIdx) => (
                       <div
@@ -845,6 +875,23 @@ function ProductDetailPage() {
                       </div>
                     </>
                   )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "warranty" && productWarranty && (
+              <div className="py-8 max-w-2xl mx-auto">
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <div className="flex items-center gap-3 pb-4 mb-4 border-b border-border">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-secondary text-foreground shrink-0">
+                      <ShieldCheck className="h-5 w-5 stroke-[1.8]" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-foreground">Warranty Information</h3>
+                      <p className="text-[11px] text-muted-foreground">Applicable to {product.title}</p>
+                    </div>
+                  </div>
+                  <RichDescription text={productWarranty} className="text-slate-700 dark:text-slate-300" />
                 </div>
               </div>
             )}
@@ -992,8 +1039,8 @@ function ProductDetailPage() {
                 <ShieldCheck className="h-5 w-5 stroke-[1.8]" />
               </div>
               <div>
-                <span className="font-bold text-foreground block text-xs">1-Year Warranty</span>
-                <span className="text-[11px] text-muted-foreground">100% Genuine FaasBay</span>
+                <span className="font-bold text-foreground block text-xs">100% Genuine</span>
+                <span className="text-[11px] text-muted-foreground">Quality-checked by FaasBay</span>
               </div>
             </div>
 
@@ -1301,9 +1348,9 @@ function ProductDetailPage() {
                 <ChevronRight className={`h-4 w-4 text-neutral-400 transition-transform ${openMobileAccordions.desc ? "rotate-90" : ""}`} />
               </button>
               {openMobileAccordions.desc && (
-                <div className="pb-3.5 text-neutral-600 dark:text-neutral-300 leading-relaxed space-y-2.5 text-xs whitespace-pre-line">
+                <div className="pb-3.5 text-neutral-600 dark:text-neutral-300 leading-relaxed space-y-2.5 text-xs">
                   {product.description ? (
-                    <p>{product.description}</p>
+                    <RichDescription text={String(product.description)} size="compact" />
                   ) : (
                     <p>
                       Discover the exceptional quality and craftsmanship of {product.title}. Curated by {product.shop} for everyday durability, performance, and style.
@@ -1349,10 +1396,12 @@ function ProductDetailPage() {
                     <span>Category</span>
                     <strong className="text-neutral-900 dark:text-white capitalize">{product.category}</strong>
                   </div>
-                  <div className="flex justify-between py-1.5">
-                    <span>Warranty</span>
-                    <strong className="text-neutral-900 dark:text-white">{product.warranty || "3 Days Checking Warranty / Replacement"}</strong>
-                  </div>
+                  {productWarranty && (
+                    <div className="flex justify-between py-1.5">
+                      <span>Warranty</span>
+                      <strong className="text-neutral-900 dark:text-white text-right max-w-[60%]">{warrantySummary}</strong>
+                    </div>
+                  )}
                   {Array.isArray(product.specifications) && product.specifications.length > 0 ? (
                     product.specifications.map((spec, sIdx) => (
                       <div key={sIdx} className="flex justify-between py-1.5">
@@ -1388,7 +1437,7 @@ function ProductDetailPage() {
                   <p>• 1x {product.title}</p>
                   <p>• 1x USB-C Fast Charging Cable</p>
                   <p>• 1x Premium Carry Pouch</p>
-                  <p>• 1x User Manual & 1-Year Warranty Card</p>
+                  <p>• 1x User Manual</p>
                 </div>
               )}
             </div>
@@ -1423,14 +1472,21 @@ function ProductDetailPage() {
               >
                 <div className="flex items-center gap-3">
                   <RotateCcw className="h-4 w-4 text-neutral-500 shrink-0" />
-                  <span className="text-[13px] font-bold">Returns & Warranty</span>
+                  <span className="text-[13px] font-bold">{productWarranty ? "Returns & Warranty" : "Returns"}</span>
                 </div>
                 <ChevronRight className={`h-4 w-4 text-neutral-400 transition-transform ${openMobileAccordions.returns ? "rotate-90" : ""}`} />
               </button>
               {openMobileAccordions.returns && (
                 <div className="pb-3.5 text-neutral-600 dark:text-neutral-300 space-y-2 text-xs leading-relaxed">
                   <p>• <strong>3-Day Easy Returns:</strong> Doorstep pickup and instant exchange or refund.</p>
-                  <p>• <strong>1-Year Official Warranty:</strong> 100% replacement coverage for manufacturing defects.</p>
+                  {productWarranty && (
+                    <div className="pt-2 mt-1 border-t border-black/[0.06] dark:border-white/10">
+                      <span className="font-bold text-neutral-900 dark:text-white flex items-center gap-1.5 mb-1">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" /> Warranty
+                      </span>
+                      <RichDescription text={productWarranty} size="compact" />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
