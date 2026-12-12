@@ -1,9 +1,22 @@
+import React from "react";
 import faasbayLogo from "@/assets/faasbay-logo.png";
-import { ArrowRight, ShieldCheck, Truck, RefreshCw, Lock } from "lucide-react";
+import { ShieldCheck, Lock, Mail, Phone, Instagram, Facebook, Twitter } from "lucide-react";
 import { useStorefrontCms } from "@/lib/storefront-cms";
+
+// Old footer data pointed "Track Your Order" at the admin panel (404 for customers).
+const fixLinkUrl = (url: string) => (/^\/admin\/orders\/?$/i.test(url.trim()) ? "/track-order" : url);
+
+const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  instagram: Instagram,
+  facebook: Facebook,
+  twitter: Twitter,
+};
 
 export function Footer() {
   const { footerData } = useStorefrontCms();
+  const email = (footerData?.contactEmail || "").trim();
+  const phone = (footerData?.contactPhone || "").trim();
+  const socials = Object.entries(footerData?.socialLinks || {}).filter(([, url]) => typeof url === "string" && url.trim());
 
   return (
     <footer className="mt-8 sm:mt-12 border-t border-border bg-surface text-foreground pb-20 sm:pb-10">
@@ -18,6 +31,45 @@ export function Footer() {
               {footerData?.description ||
                 "Direct-to-consumer precision gadgets, studio acoustics, and smart lifestyle tech. Designed with care, warehoused directly, and 100% genuine."}
             </p>
+
+            {/* Contact details (Admin → Storefront → Footer Settings) */}
+            {(email || phone) && (
+              <div className="space-y-1.5 text-xs sm:text-sm">
+                <div className="font-display text-xs font-bold uppercase tracking-wider text-foreground">Contact Us</div>
+                {email && (
+                  <a href={`mailto:${email}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-medium">
+                    <Mail className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{email}</span>
+                  </a>
+                )}
+                {phone && (
+                  <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors font-medium">
+                    <Phone className="h-3.5 w-3.5 shrink-0" />
+                    <span>{phone}</span>
+                  </a>
+                )}
+              </div>
+            )}
+
+            {socials.length > 0 && (
+              <div className="flex items-center gap-2 pt-1">
+                {socials.map(([name, url]) => {
+                  const Icon = SOCIAL_ICONS[name.toLowerCase()];
+                  return (
+                    <a
+                      key={name}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={name}
+                      className="grid h-8 min-w-8 px-2 place-items-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors text-[11px] font-semibold capitalize"
+                    >
+                      {Icon ? <Icon className="h-3.5 w-3.5" /> : name}
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {(footerData?.columns || []).map((col) => (
@@ -28,7 +80,7 @@ export function Footer() {
               <ul className="mt-3 space-y-2">
                 {col.links.map((l, li) => {
                   const label = typeof l === "string" ? l : l.label;
-                  const url = typeof l === "string" ? "#" : l.url;
+                  const url = typeof l === "string" ? "#" : fixLinkUrl(l.url || "#");
                   return (
                     <li key={li}>
                       <a
@@ -82,7 +134,7 @@ export function Footer() {
               <ul className="pt-2.5 pb-1 space-y-2 pl-1 animate-in fade-in duration-200">
                 {col.links.map((l, li) => {
                   const label = typeof l === "string" ? l : l.label;
-                  const url = typeof l === "string" ? "#" : l.url;
+                  const url = typeof l === "string" ? "#" : fixLinkUrl(l.url || "#");
                   return (
                     <li key={li}>
                       <a

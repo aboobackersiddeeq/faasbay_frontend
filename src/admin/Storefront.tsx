@@ -17,6 +17,7 @@ import {
   StorefrontPageItem,
 } from "@/lib/storefront-cms";
 import { uploadImageToCloud } from "./shared/uploadImage";
+import { getAdminUser } from "@/lib/admin-session";
 import {
   getCachedAdminProducts,
   isCatalogLoaded,
@@ -1787,12 +1788,14 @@ export function PagesPage() {
     if (!edit) return;
     const idx = pagesList.findIndex(p => p.id === edit.id);
     const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+    const admin = getAdminUser();
+    const updatedBy = admin?.name || admin?.email || "";
     if (idx >= 0) {
       const next = [...pagesList];
-      next[idx] = { ...edit, lastUpdated: dateStr };
+      next[idx] = { ...edit, lastUpdated: dateStr, updatedBy };
       updatePagesList(next);
     } else {
-      updatePagesList([...pagesList, { ...edit, id: `page-${Date.now()}`, lastUpdated: dateStr }]);
+      updatePagesList([...pagesList, { ...edit, id: `page-${Date.now()}`, lastUpdated: dateStr, updatedBy }]);
     }
     setDrawerOpen(false);
     setEdit(null);
@@ -1803,7 +1806,7 @@ export function PagesPage() {
     { key: "type", label: "Type", render: (p: StorefrontPageItem) => <span className={`text-[11px] px-1.5 py-0.5 rounded font-medium ${p.type === "legal" ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" : p.type === "faq" ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300"}`}>{p.type}</span> },
     { key: "status", label: "Status", render: (p: StorefrontPageItem) => <StatusBadge status={p.status} size="xs" /> },
     { key: "lastUpdated", label: "Updated", render: (p: StorefrontPageItem) => <span className="text-xs text-gray-500">{p.lastUpdated}</span> },
-    { key: "updatedBy", label: "By", render: (p: StorefrontPageItem) => <span className="text-xs text-gray-500">{p.updatedBy || "—"}</span> },
+    { key: "updatedBy", label: "By", render: (p: StorefrontPageItem) => <span className="text-xs text-gray-500">{realEditorName(p.updatedBy) || "—"}</span> },
   ];
 
   return (
@@ -1930,22 +1933,44 @@ const spotlightCounter = (
     : { hint: `${len}/${max} characters · ${note}` };
 };
 
+// Placeholder names that shipped with the demo page content. They were never
+// real editors, so they are hidden until a page is saved by an actual admin.
+const DEMO_EDITOR_NAMES = new Set(["kamisato aya", "dev sharma", "meera nambiar"]);
+const realEditorName = (name?: string) => {
+  const n = (name || "").trim();
+  return n && !DEMO_EDITOR_NAMES.has(n.toLowerCase()) ? n : "";
+};
+
 // Brand block spans 2 of the storefront footer's 4 grid slots
 const MAX_FOOTER_COLUMNS = 2;
 
 export function FooterCMSPage() {
   const { footerData, updateFooterData } = useStorefrontCms();
   const [footer, setFooter] = useState<StorefrontFooterConfig>(footerData);
-  const [toast, setToast] = useState(false);
+  const [savedBadge, setSavedBadge] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   React.useEffect(() => {
     setFooter(footerData);
   }, [footerData]);
 
-  const save = () => {
-    updateFooterData(footer);
-    setToast(true);
-    setTimeout(() => setToast(false), 2500);
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await updateFooterData({
+        ...footer,
+        contactEmail: (footer.contactEmail || "").trim(),
+        contactPhone: (footer.contactPhone || "").trim(),
+      });
+      setSavedBadge(true);
+      setTimeout(() => setSavedBadge(false), 2500);
+      toast.success("Footer saved. Changes are live on the storefront.");
+    } catch (e: any) {
+      toast.error(e?.message || "Footer was NOT saved. Please log in again and retry.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const updateColumn = (ci: number, col: StorefrontFooterConfig["columns"][number]) =>
@@ -1959,12 +1984,12 @@ export function FooterCMSPage() {
         breadcrumbs={[{ label: "Storefront" }, { label: "Footer" }]}
         actions={
           <div className="flex items-center gap-2">
-            {toast && (
+            {savedBadge && (
               <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 animate-in fade-in">
                 ✓ Footer Saved Live
               </span>
             )}
-            <Btn onClick={save}>Save Footer</Btn>
+            <Btn onClick={save} disabled={saving}>{saving ? "Saving..." : "Save Footer"}</Btn>
           </div>
         }
       />
@@ -2020,7 +2045,7 @@ export function FooterCMSPage() {
         </div>
       </Card>
       <div className="mt-4 flex justify-end">
-        <Btn onClick={save}>Save Footer</Btn>
+        <Btn onClick={save} disabled={saving}>{saving ? "Saving..." : "Save Footer"}</Btn>
       </div>
     </div>
   );

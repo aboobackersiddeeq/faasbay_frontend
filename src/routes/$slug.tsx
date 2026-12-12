@@ -13,7 +13,9 @@ import {
   ArrowLeft,
   Lock,
   Sparkles,
+  Package,
 } from "lucide-react";
+import { useCart } from "@/hooks/use-cart";
 
 export const Route = createFileRoute("/$slug")({
   head: ({ params }) => ({
@@ -29,6 +31,51 @@ export const Route = createFileRoute("/$slug")({
   }),
   component: CustomPageComponent,
 });
+
+// "Track Your Order" (footer) lands here. Orders live in the customer's account,
+// so this page opens the My Orders panel (sign-in first if needed).
+const TRACK_ORDER_SLUGS = new Set(["track-order", "track-your-order", "track", "my-orders", "orders"]);
+
+function TrackOrderPage() {
+  const { openAccountView } = useCart();
+
+  React.useEffect(() => {
+    openAccountView("orders");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <Header />
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-16 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-secondary text-foreground flex items-center justify-center mb-4">
+          <Package className="w-7 h-7" />
+        </div>
+        <h1 className="text-2xl font-bold text-foreground">Track Your Order</h1>
+        <p className="text-sm text-muted-foreground mt-2 max-w-md">
+          Sign in with the phone number or email you used at checkout to see your orders, their status and tracking details.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => openAccountView("orders")}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold transition-transform hover:scale-105 cursor-pointer"
+          >
+            <Package className="w-4 h-4" /> View My Orders
+          </button>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border text-xs font-bold hover:bg-secondary transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> Continue Shopping
+          </Link>
+        </div>
+      </main>
+      <Footer />
+      <MobileTabBar />
+    </div>
+  );
+}
 
 function CustomPageComponent() {
   const { slug } = useParams({ from: "/$slug" });
@@ -65,6 +112,10 @@ function CustomPageComponent() {
 
     return null;
   }, [pagesList, normalizedSlug]);
+
+  if (TRACK_ORDER_SLUGS.has(normalizedSlug)) {
+    return <TrackOrderPage />;
+  }
 
   if (!page) {
     return (
@@ -158,7 +209,6 @@ function CustomPageComponent() {
             <div className="flex items-center gap-2 mt-4 text-xs text-muted-foreground">
               <Clock className="w-3.5 h-3.5" />
               <span>Last updated on {page.lastUpdated}</span>
-              {page.updatedBy && <span>• Maintained by {page.updatedBy}</span>}
             </div>
           )}
         </div>

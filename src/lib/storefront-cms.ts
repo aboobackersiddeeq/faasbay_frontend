@@ -140,7 +140,7 @@ export const defaultHomepageSections: HomepageSectionConfig[] = [
 export const defaultFooterData: StorefrontFooterConfig = {
   description: "FaasBay — Precision hardware for modern creators. Direct-to-consumer studio acoustics, mechanical keyboards, titanium wearables, and fast chargers.",
   columns: [
-    { id: "c3", title: "Client Support", links: [{ label: "Track Your Order", url: "/admin/orders" }, { label: "Shipping & Delivery", url: "/shipping-policy" }, { label: "3-Day Returns", url: "/refund-policy" }, { label: "Warranty Claim", url: "/terms-of-service" }, { label: "Contact Support", url: "/contact" }] },
+    { id: "c3", title: "Client Support", links: [{ label: "Track Your Order", url: "/track-order" }, { label: "Shipping & Delivery", url: "/shipping-policy" }, { label: "3-Day Returns", url: "/refund-policy" }, { label: "Warranty Claim", url: "/terms-of-service" }, { label: "Contact Support", url: "/contact" }] },
     { id: "c4", title: "Legal & Privacy", links: [{ label: "Terms of Service", url: "/terms-of-service" }, { label: "Privacy Policy", url: "/privacy-policy" }, { label: "Refund Policy", url: "/refund-policy" }, { label: "Shipping Policy", url: "/shipping-policy" }] },
   ],
   legalLinks: [
@@ -171,13 +171,13 @@ export const defaultNavLinksList: StorefrontNavLink[] = [
 ];
 
 export const defaultPagesList: StorefrontPageItem[] = [
-  { id: "privacy-policy", title: "Privacy & Data Protection Policy", slug: "privacy-policy", type: "legal", content: "FaasBay Studio is dedicated to safeguarding user privacy. We process personal and payment information securely using 256-bit encryption. No user data is shared with third parties without express consent.", status: "Published", lastUpdated: "Sep 01, 2026", updatedBy: "Kamisato Aya" },
-  { id: "terms-of-service", title: "Terms of Service & Warranty", slug: "terms-of-service", type: "legal", content: "Warranty is product-specific: the warranty period and coverage for each item are listed in the Warranty section of its product page (products without a listed warranty are covered only by our return policy). Orders are dispatched within 24 hours. Replacement is available for transit-damaged goods.", status: "Published", lastUpdated: "Aug 28, 2026", updatedBy: "Kamisato Aya" },
-  { id: "refund-policy", title: "3-Day Easy Returns & Refund Policy", slug: "refund-policy", type: "legal", content: "Customers may initiate a return within 3 days of delivery. Full refunds are processed to the original payment method within 48 business hours.", status: "Published", lastUpdated: "Aug 20, 2026", updatedBy: "Dev Sharma" },
-  { id: "shipping-policy", title: "Shipping & Delivery Policy", slug: "shipping-policy", type: "legal", content: "Free shipping on all orders above ₹999. Standard delivery within 3-5 business days. Express delivery available in metro cities.", status: "Published", lastUpdated: "Aug 15, 2026", updatedBy: "Kamisato Aya" },
-  { id: "about-us", title: "About FaasBay Studio", slug: "about-us", type: "page", content: "FaasBay is a boutique technology studio dedicated to crafting tactile, minimalist, and acoustically rich hardware for modern creators, engineers, and everyday enthusiasts.", status: "Published", lastUpdated: "Aug 15, 2026", updatedBy: "Kamisato Aya" },
-  { id: "contact-us", title: "Contact Us", slug: "contact-us", type: "page", content: "Email: support@faasbay.com | Phone: +91 98765 00000 | Hours: Mon-Sat, 9 AM - 6 PM IST", status: "Published", lastUpdated: "Aug 10, 2026", updatedBy: "Dev Sharma" },
-  { id: "faq", title: "Frequently Asked Questions", slug: "faq", type: "faq", content: "Q: What is the warranty period? A: Warranty differs by product. Check the Warranty section on each product page for its period and coverage.\nQ: How long does shipping take? A: 3-5 business days for standard delivery.\nQ: Can I return a product? A: Yes, within 3 days of delivery.", status: "Published", lastUpdated: "Aug 05, 2026", updatedBy: "Meera Nambiar" },
+  { id: "privacy-policy", title: "Privacy & Data Protection Policy", slug: "privacy-policy", type: "legal", content: "FaasBay Studio is dedicated to safeguarding user privacy. We process personal and payment information securely using 256-bit encryption. No user data is shared with third parties without express consent.", status: "Published", lastUpdated: "Sep 01, 2026" },
+  { id: "terms-of-service", title: "Terms of Service & Warranty", slug: "terms-of-service", type: "legal", content: "Warranty is product-specific: the warranty period and coverage for each item are listed in the Warranty section of its product page (products without a listed warranty are covered only by our return policy). Orders are dispatched within 24 hours. Replacement is available for transit-damaged goods.", status: "Published", lastUpdated: "Aug 28, 2026" },
+  { id: "refund-policy", title: "3-Day Easy Returns & Refund Policy", slug: "refund-policy", type: "legal", content: "Customers may initiate a return within 3 days of delivery. Full refunds are processed to the original payment method within 48 business hours.", status: "Published", lastUpdated: "Aug 20, 2026" },
+  { id: "shipping-policy", title: "Shipping & Delivery Policy", slug: "shipping-policy", type: "legal", content: "Free shipping on all orders above ₹999. Standard delivery within 3-5 business days. Express delivery available in metro cities.", status: "Published", lastUpdated: "Aug 15, 2026" },
+  { id: "about-us", title: "About FaasBay Studio", slug: "about-us", type: "page", content: "FaasBay is a boutique technology studio dedicated to crafting tactile, minimalist, and acoustically rich hardware for modern creators, engineers, and everyday enthusiasts.", status: "Published", lastUpdated: "Aug 15, 2026" },
+  { id: "contact-us", title: "Contact Us", slug: "contact-us", type: "page", content: "Email: support@faasbay.com | Phone: +91 98765 00000 | Hours: Mon-Sat, 9 AM - 6 PM IST", status: "Published", lastUpdated: "Aug 10, 2026" },
+  { id: "faq", title: "Frequently Asked Questions", slug: "faq", type: "faq", content: "Q: What is the warranty period? A: Warranty differs by product. Check the Warranty section on each product page for its period and coverage.\nQ: How long does shipping take? A: 3-5 business days for standard delivery.\nQ: Can I return a product? A: Yes, within 3 days of delivery.", status: "Published", lastUpdated: "Aug 05, 2026" },
 ];
 
 export const defaultHeroPairs: DualHeroSlidePair[] = [
@@ -399,9 +399,11 @@ export interface StorefrontIntegrationsConfig {
   metaPixelEnabled: boolean;
 }
 
+// FaasBay's Meta Pixel. Used until a value is saved in Admin → Settings → Meta Pixel,
+// which then takes precedence (including switching tracking off).
 export const defaultIntegrations: StorefrontIntegrationsConfig = {
-  metaPixelId: "",
-  metaPixelEnabled: false,
+  metaPixelId: "2840585176293988",
+  metaPixelEnabled: true,
 };
 
 export interface StorefrontCmsData {
