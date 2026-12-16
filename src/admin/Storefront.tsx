@@ -1999,6 +1999,7 @@ export function FooterCMSPage() {
           <FormField label="Contact Email"><Input value={footer.contactEmail} onChange={e => setFooter({ ...footer, contactEmail: e.target.value })} /></FormField>
           <FormField label="Contact Phone"><Input value={footer.contactPhone} onChange={e => setFooter({ ...footer, contactPhone: e.target.value })} /></FormField>
         </div>
+        <FormField label="Address" hint="Shown under Contact Us in the website footer"><Textarea rows={2} value={footer.address || ""} onChange={e => setFooter({ ...footer, address: e.target.value })} /></FormField>
         <FormField label="Copyright"><Input value={footer.copyright} onChange={e => setFooter({ ...footer, copyright: e.target.value })} /></FormField>
       </Card>
       <Card className="p-4 mb-4">

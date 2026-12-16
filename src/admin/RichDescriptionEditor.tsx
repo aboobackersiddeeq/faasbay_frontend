@@ -46,7 +46,10 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
   placeholder = "Provide an engaging product description covering highlights, materials, specs, or usage instructions...",
   productTitle,
 }) => {
-  const [activeTab, setActiveTab] = useState<"write" | "preview" | "split">("write");
+  // Desktop opens in Split View so admins see the formatted result while typing
+  const [activeTab, setActiveTab] = useState<"write" | "preview" | "split">(() =>
+    typeof window !== "undefined" && window.innerWidth >= 768 ? "split" : "write"
+  );
   const [copied, setCopied] = useState(false);
   const [showTemplatesDropdown, setShowTemplatesDropdown] = useState(false);
   const [showLinkModal, setShowLinkModal] = useState(false);
@@ -81,24 +84,49 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const currentText = textarea.value;
-    const selectedText = currentText.substring(start, end) || defaultText;
-
     const before = currentText.substring(0, start);
     const after = currentText.substring(end);
+    const selected = currentText.substring(start, end);
 
-    const updated = `${before}${prefix}${selectedText}${suffix}${after}`;
-    onChange(updated);
+    // Block inserts (tables, dividers, links) have no wrapping suffix
+    if (!suffix || !selected.trim()) {
+      const text = selected.trim() ? selected : defaultText;
+      onChange(`${before}${prefix}${text}${suffix}${after}`);
+      setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(start + prefix.length, start + prefix.length + text.length);
+      }, 10);
+      return;
+    }
 
+    // Inline markers (**bold**, *italic*, ~~strike~~, <u>) cannot span lines, and a
+    // marker next to a space or line break is not recognised. So wrap each line on
+    // its own and keep surrounding whitespace / line breaks outside the markers.
+    // (Triple-click selects the trailing line break, which used to produce "**Title\n**".)
+    const formatted = selected
+      .split("\n")
+      .map((line) => {
+        if (!line.trim()) return line;
+        const m = line.match(/^(\s*)(.*?)(\s*)$/);
+        const lead = m?.[1] ?? "";
+        const core = m?.[2] ?? line;
+        const trail = m?.[3] ?? "";
+        // Toggle off if the line is already wrapped with these markers
+        if (core.startsWith(prefix) && core.endsWith(suffix) && core.length >= prefix.length + suffix.length) {
+          return `${lead}${core.slice(prefix.length, core.length - suffix.length)}${trail}`;
+        }
+        return `${lead}${prefix}${core}${suffix}${trail}`;
+      })
+      .join("\n");
+
+    onChange(`${before}${formatted}${after}`);
     setTimeout(() => {
       textarea.focus();
-      textarea.setSelectionRange(
-        start + prefix.length,
-        start + prefix.length + selectedText.length
-      );
+      textarea.setSelectionRange(start, start + formatted.length);
     }, 10);
   };
 
-  // Helper to prefix each selected line (for lists, quotes, headings)
+  // Helper to prefix whole lines (for lists, quotes, headings)
   const formatLines = (linePrefix: string) => {
     const textarea = textareaRef.current;
     if (!textarea) {
@@ -106,20 +134,37 @@ export const RichDescriptionEditor: React.FC<RichDescriptionEditorProps> = ({
       return;
     }
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
     const currentText = textarea.value;
+    let start = textarea.selectionStart;
+    let end = textarea.selectionEnd;
+    // A selection that ends right after a line break should not include the next line
+    if (end > start && currentText[end - 1] === "\n") end -= 1;
+    // Expand to full lines, so the cursor's line is formatted when nothing is selected
+    start = currentText.lastIndexOf("\n", start - 1) + 1;
+    const nextBreak = currentText.indexOf("\n", end);
+    end = nextBreak === -1 ? currentText.length : nextBreak;
 
     const before = currentText.substring(0, start);
     const selected = currentText.substring(start, end);
     const after = currentText.substring(end);
 
-    const lines = (selected || "Item").split("\n");
-    const formatted = lines.map((line) => `${linePrefix}${line.replace(/^([#>\-•*]|\d+\.)\s*/, "")}`).join("\n");
+    const existingPrefix = /^\s*(#{1,6}\s+|>\s+|[-•*]\s+|\d+\.\s+|\[[ xX]\]\s+)/;
+    const lines = selected.split("\n");
+    const nonEmpty = lines.filter((l) => l.trim());
+    // Clicking the same button again removes it (e.g. H2 on an H2 line)
+    const allHavePrefix = nonEmpty.length > 0 && nonEmpty.every((l) => l.trimStart().startsWith(linePrefix));
 
-    const updated = `${before}${formatted}${after}`;
-    onChange(updated);
+    const formatted = nonEmpty.length === 0
+      ? `${linePrefix}Item`
+      : lines
+          .map((line) => {
+            if (!line.trim()) return line; // never prefix blank lines
+            const text = line.replace(existingPrefix, "").trim();
+            return allHavePrefix ? text : `${linePrefix}${text}`;
+          })
+          .join("\n");
 
+    onChange(`${before}${formatted}${after}`);
     setTimeout(() => {
       textarea.focus();
       textarea.setSelectionRange(start, start + formatted.length);

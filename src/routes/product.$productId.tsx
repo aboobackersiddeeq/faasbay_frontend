@@ -690,7 +690,7 @@ function ProductDetailPage() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B0CB1F] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B0CB1F]" />
                   </span>
-                  <span>In Stock — Dispatches within 24 hours</span>
+                  <span>In Stock — Ready to Ship</span>
                 </div>
                 <div className="inline-flex items-center gap-1 text-[#5b6a07] dark:text-[#B0CB1F] bg-[#B0CB1F]/15 border border-[#B0CB1F]/30 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
                   <span>💵 Cash on Delivery Available</span>
@@ -871,7 +871,7 @@ function ProductDetailPage() {
                       </div>
                       <div className="grid grid-cols-2 p-3 bg-card">
                         <span className="font-semibold text-muted-foreground">Dispatch</span>
-                        <span className="font-bold text-foreground">Within 24 Hours Express</span>
+                        <span className="font-bold text-foreground">Fast Dispatch with Tracking</span>
                       </div>
                     </>
                   )}
@@ -1019,8 +1019,8 @@ function ProductDetailPage() {
                 <Truck className="h-5 w-5 stroke-[1.8]" />
               </div>
               <div>
-                <span className="font-bold text-foreground block text-xs">Warehouse Direct</span>
-                <span className="text-[11px] text-muted-foreground">Dispatched in 24h</span>
+                <span className="font-bold text-foreground block text-xs">Fast Dispatch</span>
+                <span className="text-[11px] text-muted-foreground">Tracked delivery</span>
               </div>
             </div>
 
@@ -1412,7 +1412,7 @@ function ProductDetailPage() {
                   ) : (
                     <div className="flex justify-between py-1.5">
                       <span>Dispatch</span>
-                      <strong className="text-neutral-900 dark:text-white">Within 24 Hours Express</strong>
+                      <strong className="text-neutral-900 dark:text-white">Fast Dispatch with Tracking</strong>
                     </div>
                   )}
                 </div>
@@ -1457,7 +1457,7 @@ function ProductDetailPage() {
               </button>
               {openMobileAccordions.shipping && (
                 <div className="pb-3.5 text-neutral-600 dark:text-neutral-300 space-y-2 text-xs leading-relaxed">
-                  <p>• <strong>Free Express Shipping:</strong> Orders dispatch within 24h and arrive in 2–4 business days.</p>
+                  <p>• <strong>Free Delivery on Prepaid Orders:</strong> Shipped promptly with tracking; delivery usually takes 2–4 business days.</p>
                   <p>• <strong>Cash on Delivery (COD) Available:</strong> Pay only when the package arrives at your doorstep.</p>
                 </div>
               )}

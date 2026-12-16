@@ -1,6 +1,6 @@
 import React from "react";
 import faasbayLogo from "@/assets/faasbay-logo.png";
-import { ShieldCheck, Lock, Mail, Phone, Instagram, Facebook, Twitter } from "lucide-react";
+import { ShieldCheck, Lock, Mail, Phone, MapPin, Instagram, Facebook, Twitter } from "lucide-react";
 import { useStorefrontCms } from "@/lib/storefront-cms";
 
 // Old footer data pointed "Track Your Order" at the admin panel (404 for customers).
@@ -16,6 +16,7 @@ export function Footer() {
   const { footerData } = useStorefrontCms();
   const email = (footerData?.contactEmail || "").trim();
   const phone = (footerData?.contactPhone || "").trim();
+  const address = (footerData?.address || "").trim();
   const socials = Object.entries(footerData?.socialLinks || {}).filter(([, url]) => typeof url === "string" && url.trim());
 
   return (
@@ -33,7 +34,7 @@ export function Footer() {
             </p>
 
             {/* Contact details (Admin → Storefront → Footer Settings) */}
-            {(email || phone) && (
+            {(email || phone || address) && (
               <div className="space-y-1.5 text-xs sm:text-sm">
                 <div className="font-display text-xs font-bold uppercase tracking-wider text-foreground">Contact Us</div>
                 {email && (
@@ -47,6 +48,12 @@ export function Footer() {
                     <Phone className="h-3.5 w-3.5 shrink-0" />
                     <span>{phone}</span>
                   </a>
+                )}
+                {address && (
+                  <p className="flex items-start gap-2 text-muted-foreground font-medium max-w-sm">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span className="whitespace-pre-line">{address}</span>
+                  </p>
                 )}
               </div>
             )}

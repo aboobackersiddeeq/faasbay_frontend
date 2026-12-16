@@ -36,9 +36,32 @@ export const renderInlineMarkdown = (text: string): string => {
   return html;
 };
 
+/**
+ * Repairs Markdown that older versions of the admin editor saved incorrectly:
+ * selecting a whole line (triple-click) put the closing marker on the next line
+ * ("**Title\n**") and heading buttons left empty "# " lines behind.
+ */
+export const normalizeMarkdown = (text: string): string => {
+  const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+  const MARKERS = ["**", "~~", "__"];
+  for (let i = 0; i < lines.length; i++) {
+    for (const mk of MARKERS) {
+      const line = lines[i] ?? "";
+      const count = line.split(mk).length - 1;
+      const next = lines[i + 1];
+      if (count % 2 === 1 && next !== undefined && next.trimStart().startsWith(mk)) {
+        lines[i] = line.replace(/\s+$/, "") + mk;
+        lines[i + 1] = next.trimStart().slice(mk.length);
+      }
+    }
+  }
+  // Drop leftover empty markers / empty headings
+  return lines.filter((l) => !/^\s*(#{1,6}|\*\*|~~|__)\s*$/.test(l)).join("\n");
+};
+
 /** Strips Markdown syntax, for plain-text snippets (summaries, meta tags). */
 export const stripMarkdown = (text: string): string =>
-  String(text || "")
+  normalizeMarkdown(String(text || ""))
     .replace(/<\/?u>/g, "")
     .replace(/^\s{0,3}#{1,6}\s+/gm, "")
     .replace(/^\s*>\s?/gm, "")
@@ -74,7 +97,7 @@ interface RichDescriptionProps {
 export const RichDescription: React.FC<RichDescriptionProps> = ({ text, size = "base", className = "" }) => {
   const compact = size === "compact";
   const body = compact ? "text-xs" : "text-sm";
-  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeMarkdown(String(text || "")).split("\n");
   const out: React.ReactNode[] = [];
   let i = 0;
 

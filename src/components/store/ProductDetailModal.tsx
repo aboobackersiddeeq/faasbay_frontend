@@ -75,7 +75,7 @@ export function ProductDetailModal() {
   const faqs = [
     {
       q: "How fast is delivery & shipping?",
-      a: "All orders are dispatched within 24 hours via Express Air courier. Delivery takes 2-4 business days across India with live tracking sent to your WhatsApp and email.",
+      a: "Orders are dispatched promptly with a trackable courier. Delivery usually takes 2-4 business days across India, with tracking details shared once your order ships.",
     },
     {
       q: "Is there a warranty included?",

@@ -15,7 +15,7 @@ const marqueeItems: MarqueeItem[] = [
   },
   {
     icon: <Zap className="h-3.5 w-3.5 text-neutral-300" />,
-    text: "Same-Day Dispatch from Bengaluru Hub for Orders Before 4 PM",
+    text: "Fast Dispatch with Live Tracking on Every Order",
     highlight: "Fast Dispatch",
   },
   {

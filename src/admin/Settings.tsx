@@ -1,7 +1,9 @@
 // ============================================================================
 // FaasBay Commerce OS — Settings: Store, Shipping, Payments, SEO, Integrations
 // ============================================================================
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { useStorefrontCms } from "@/lib/storefront-cms";
 import {
   Save,
   Globe,
@@ -67,6 +69,37 @@ export function StoreSettingsPage() {
   });
 
   const u = (field: string, value: any) => setSettings({ ...settings, [field]: value });
+
+  // Contact details live in the storefront footer block (what the website shows),
+  // so load them from there and save them back there.
+  const { footerData, updateFooterData } = useStorefrontCms();
+  const [savingContact, setSavingContact] = useState(false);
+  useEffect(() => {
+    setSettings((prev) => ({
+      ...prev,
+      contactEmail: footerData?.contactEmail ?? prev.contactEmail,
+      contactPhone: footerData?.contactPhone ?? prev.contactPhone,
+      address: footerData?.address ?? prev.address,
+    }));
+  }, [footerData?.contactEmail, footerData?.contactPhone, footerData?.address]);
+
+  const saveContactDetails = async () => {
+    if (savingContact) return;
+    setSavingContact(true);
+    try {
+      await updateFooterData({
+        ...footerData,
+        contactEmail: settings.contactEmail.trim(),
+        contactPhone: settings.contactPhone.trim(),
+        address: settings.address.trim(),
+      });
+      toast.success("Contact details saved. They now show in the website footer.");
+    } catch (e: any) {
+      toast.error(e?.message || "Contact details were NOT saved. Please log in again and retry.");
+    } finally {
+      setSavingContact(false);
+    }
+  };
 
   // SEO Settings State
   const [seo, setSeo] = useState({
@@ -176,6 +209,14 @@ export function StoreSettingsPage() {
             <FormField label="Official Operating Address">
               <Textarea rows={2} value={settings.address} onChange={(e) => u("address", e.target.value)} />
             </FormField>
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <p className="text-[11px] text-slate-500">
+                Contact email, phone and address are shown under <strong>Contact Us</strong> in the website footer.
+              </p>
+              <Btn onClick={saveContactDetails} disabled={savingContact} icon={<Save size={14} />}>
+                {savingContact ? "Saving..." : "Save Contact Details"}
+              </Btn>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <FormField label="Currency">
                 <Input value={settings.currency} onChange={(e) => u("currency", e.target.value)} />
