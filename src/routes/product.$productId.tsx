@@ -52,6 +52,7 @@ import {
 import { ProductCard } from "@/components/store/ProductCard";
 import { RichDescription, stripMarkdown } from "@/components/store/RichDescription";
 import { trackViewContent } from "@/lib/meta-pixel";
+import { ProductShareButtons } from "@/components/store/ProductShareButtons";
 import { useCart } from "@/hooks/use-cart";
 import { cldUrl, cldSrcSet } from "@/lib/cloudinary-image";
 
@@ -523,6 +524,15 @@ function ProductDetailPage() {
                 >
                   <Heart className={`h-4 w-4 transition-colors ${isLiked ? "fill-rose-500 text-rose-500" : ""}`} />
                 </button>
+
+                {/* Copy Link + WhatsApp Share, alongside Save */}
+                <ProductShareButtons
+                  productId={product.id}
+                  title={product.title}
+                  price={product.price}
+                  className="absolute top-14 right-4 z-10 flex flex-col gap-2"
+                  buttonClassName="h-8.5 w-8.5 grid place-items-center rounded-full bg-white/85 dark:bg-slate-900/85 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shadow-sm border border-slate-200/60 dark:border-white/10 backdrop-blur-md transition-all active:scale-90 hover:scale-105 cursor-pointer"
+                />
 
                 {/* Floating Zoom Cue (Bottom-Right) */}
                 <div className={`flex absolute bottom-4 right-4 z-10 h-6.5 px-3 items-center gap-1.5 rounded-full bg-slate-900/75 dark:bg-white/85 text-white dark:text-slate-900 backdrop-blur-md shadow-xs text-[10px] font-semibold tracking-wide transition-opacity duration-200 pointer-events-none ${isHoveringImage ? "opacity-0" : "opacity-90"}`}>
@@ -1012,18 +1022,8 @@ function ProductDetailPage() {
             )}
           </div>
 
-          {/* 4. Desktop 4-Pillar Trust Features */}
-          <div className="grid grid-cols-4 gap-4 p-6 rounded-2xl bg-card border border-border text-xs">
-            <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-secondary text-foreground shrink-0">
-                <Truck className="h-5 w-5 stroke-[1.8]" />
-              </div>
-              <div>
-                <span className="font-bold text-foreground block text-xs">Fast Dispatch</span>
-                <span className="text-[11px] text-muted-foreground">Tracked delivery</span>
-              </div>
-            </div>
-
+          {/* 4. Desktop Trust Features */}
+          <div className="grid grid-cols-3 gap-4 p-6 rounded-2xl bg-card border border-border text-xs">
             <div className="flex items-center gap-3">
               <div className="grid h-10 w-10 place-items-center rounded-xl bg-secondary text-foreground shrink-0">
                 <RotateCcw className="h-5 w-5 stroke-[1.8]" />
@@ -1169,6 +1169,16 @@ function ProductDetailPage() {
               >
                 <Heart className={`h-4.5 w-4.5 transition-colors ${isLiked ? "fill-rose-500 text-rose-500 stroke-rose-500" : ""}`} />
               </button>
+
+              {/* Copy Link + WhatsApp Share, alongside Save */}
+              <ProductShareButtons
+                productId={product.id}
+                title={product.title}
+                price={product.price}
+                iconClassName="h-4.5 w-4.5"
+                className="absolute top-14 right-4 z-10 flex flex-col gap-2"
+                buttonClassName="grid h-8.5 w-8.5 place-items-center rounded-full bg-white/95 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 shadow-sm border border-black/[0.06] dark:border-white/10 backdrop-blur-xs transition-all active:scale-90 cursor-pointer"
+              />
 
               {/* Left / Right Gallery Chevrons */}
               {galleryImages.length > 1 && (
