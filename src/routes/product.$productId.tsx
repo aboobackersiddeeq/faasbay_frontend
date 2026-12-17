@@ -693,6 +693,17 @@ function ProductDetailPage() {
                 </div>
               )}
 
+              {/* Delivery Info Banner (same message as mobile) */}
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#B0CB1F]/10 border border-[#B0CB1F]/25 dark:border-[#B0CB1F]/20 text-xs text-slate-800 dark:text-slate-200">
+                <div className="grid h-8 w-8 place-items-center rounded-full bg-[#B0CB1F]/25 dark:bg-[#B0CB1F]/20 text-[#5b6a07] dark:text-[#B0CB1F] shrink-0">
+                  <Truck className="h-4 w-4 stroke-[2]" />
+                </div>
+                <div>
+                  <span className="font-bold block text-slate-950 dark:text-white text-sm">Free Delivery Available</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">On all prepaid orders</span>
+                </div>
+              </div>
+
               {/* Live Dispatch Indicator & COD badge */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800 dark:text-slate-200 font-semibold pt-1">
                 <div className="flex items-center gap-2">
@@ -1307,10 +1318,10 @@ function ProductDetailPage() {
                   </div>
                   <div>
                     <span className="font-bold block text-neutral-950 dark:text-white text-xs">
-                      {(parseInt(String(product.price).replace(/[^\d]/g, ""), 10) || 0) >= 499 ? "Free Delivery Available" : "Standard Express Shipping"}
+                      Free Delivery Available
                     </span>
                     <span className="text-[10.5px] text-neutral-500 dark:text-neutral-400">
-                      {(parseInt(String(product.price).replace(/[^\d]/g, ""), 10) || 0) >= 499 ? "On orders above ₹499" : "Dispatches within 24–48 hours"}
+                      On all prepaid orders
                     </span>
                   </div>
                 </div>

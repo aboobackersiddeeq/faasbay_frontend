@@ -10,7 +10,7 @@ export interface MarqueeItem {
 const marqueeItems: MarqueeItem[] = [
   {
     icon: <Truck className="h-3.5 w-3.5 text-neutral-300" />,
-    text: "Free Express Delivery on Orders Above ₹999",
+    text: "Free Delivery on All Prepaid Orders",
     highlight: "Free Shipping",
   },
   {

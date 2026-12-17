@@ -6,7 +6,7 @@ export function TrustGuaranteeStrip() {
     {
       icon: Truck,
       title: "Free Shipping",
-      desc: "On orders over ₹999",
+      desc: "On all prepaid orders",
     },
     {
       icon: RotateCcw,

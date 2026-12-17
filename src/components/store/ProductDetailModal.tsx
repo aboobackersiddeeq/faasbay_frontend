@@ -395,7 +395,7 @@ export function ProductDetailModal() {
               </div>
               <div>
                 <span className="font-bold text-stone-900 dark:text-white block">Free Shipping</span>
-                <span className="text-[11px] text-stone-500">Free delivery on all orders</span>
+                <span className="text-[11px] text-stone-500">On all prepaid orders</span>
               </div>
             </div>
 

@@ -199,10 +199,10 @@ export function TrustFeatures() {
           </div>
           <div className="min-w-0">
             <h3 className="text-[11.5px] sm:text-sm font-bold text-foreground truncate">
-              Express Delivery
+              Free Delivery
             </h3>
             <p className="text-[9.5px] sm:text-[11px] text-muted-foreground font-medium truncate">
-              Free on orders ₹999+
+              On all prepaid orders
             </p>
           </div>
         </div>
